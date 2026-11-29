@@ -1,0 +1,18 @@
+# Java build output
+out/
+*.class
+
+# Build scripts' temporary source list
+sources.txt
+
+# Generated stopwatch logs
+logs/*.csv
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# OS-generated files
+.DS_Store
+Thumbs.db

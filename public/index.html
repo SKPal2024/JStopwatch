@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JStopwatch - Lap Recorder</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>JStopwatch</h1>
+        <p class="sub">Lap time recorder, served by a core-Java backend</p>
+      </div>
+    </div>
+    <span id="conn" class="pill pill-wait" role="status">Connecting...</span>
+  </header>
+
+  <main class="grid">
+    <section class="card watch" aria-label="Stopwatch">
+      <div class="dial">
+        <svg viewBox="0 0 220 220" aria-hidden="true">
+          <g id="ticks"></g>
+          <circle class="track" cx="110" cy="110" r="92"/>
+          <circle id="ring" class="ring" cx="110" cy="110" r="92"/>
+        </svg>
+        <div class="readout">
+          <div id="state" class="state">IDLE</div>
+          <div class="time"><span id="main">00:00</span><span id="frac" class="frac">.000</span></div>
+          <div class="lapnow">Lap <span id="lapNo">1</span> &middot; <span id="lapTime">00:00.000</span></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btnReset" class="btn btn-ghost" title="Reset (R)">Reset</button>
+        <button id="btnToggle" class="btn btn-primary" title="Start / Pause (Space)">Start</button>
+        <button id="btnLap" class="btn btn-ghost" title="Lap (L)">Lap</button>
+      </div>
+      <p class="keys"><kbd>Space</kbd> start/pause &nbsp; <kbd>L</kbd> lap &nbsp; <kbd>R</kbd> reset</p>
+      <p id="session" class="session">No active session</p>
+    </section>
+
+    <section class="card laps" aria-label="Laps">
+      <div class="card-head">
+        <h2>Laps</h2>
+        <span id="lapCount" class="muted">0 recorded</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Lap</th><th>Lap time</th><th>Total</th><th>vs best</th></tr></thead>
+          <tbody id="lapBody"></tbody>
+        </table>
+        <p id="lapEmpty" class="empty">Press <b>Start</b>, then <b>Lap</b> to split.</p>
+      </div>
+    </section>
+
+    <section class="card log" aria-label="File log">
+      <div class="card-head">
+        <h2>File log</h2>
+        <div class="head-actions">
+          <button id="btnRefresh" class="btn btn-small">Refresh</button>
+          <a class="btn btn-small" href="/api/log/download" download>Download CSV</a>
+        </div>
+      </div>
+      <p id="logFile" class="mono muted path"></p>
+      <div class="table-wrap log-wrap">
+        <table class="logtable">
+          <thead><tr><th>Timestamp</th><th>Session</th><th>Event</th><th>Lap</th><th>Lap time</th><th>Total</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card threads" aria-label="Under the hood">
+      <div class="card-head"><h2>Under the hood</h2></div>
+      <dl class="stats">
+        <div><dt>JVM threads</dt><dd id="sThreads">-</dd></div>
+        <div><dt>HTTP worker pool</dt><dd id="sPool">-</dd></div>
+        <div><dt>Live streams (SSE)</dt><dd id="sStreams">-</dd></div>
+        <div><dt>Requests served</dt><dd id="sReq">-</dd></div>
+        <div><dt>Log rows written</dt><dd id="sWritten">-</dd></div>
+        <div><dt>Log queue pending</dt><dd id="sPending">-</dd></div>
+        <div><dt>Log write failures</dt><dd id="sFailed">-</dd></div>
+      </dl>
+      <p id="logErr" class="err" hidden></p>
+      <p class="muted small">Button presses go to HTTP worker threads. A separate
+        <span class="mono">log-writer</span> thread takes events off a BlockingQueue and appends them to disk,
+        so slow disk writes never delay the stopwatch.</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
